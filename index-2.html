@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ספירה לאחור - אילת!</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;700;900&family=Permanent+Marker&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    min-height: 100vh;
+    background: #0d0d0d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Heebo', sans-serif;
+    overflow: hidden;
+    position: relative;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: 50%;
+    transform: translateX(-50%);
+    width: 200vw; height: 200vw;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg, #ff6b0012 10deg, transparent 20deg,
+      transparent 30deg, #ff6b0012 40deg, transparent 50deg,
+      transparent 60deg, #ff6b0012 70deg, transparent 80deg,
+      transparent 90deg, #ff6b0012 100deg, transparent 110deg,
+      transparent 120deg, #ff6b0012 130deg, transparent 140deg,
+      transparent 150deg, #ff6b0012 160deg, transparent 170deg,
+      transparent 180deg, #ff6b0012 190deg, transparent 200deg,
+      transparent 210deg, #ff6b0012 220deg, transparent 230deg,
+      transparent 240deg, #ff6b0012 250deg, transparent 260deg,
+      transparent 270deg, #ff6b0012 280deg, transparent 290deg,
+      transparent 300deg, #ff6b0012 310deg, transparent 320deg,
+      transparent 330deg, #ff6b0012 340deg, transparent 350deg
+    );
+    animation: rotateSun 50s linear infinite;
+    pointer-events: none; z-index: 0;
+  }
+
+  @keyframes rotateSun { to { transform: translateX(-50%) rotate(360deg); } }
+
+  .wrapper {
+    position: relative; z-index: 1;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 18px;
+    padding: 24px 16px; width: 100%; max-width: 420px;
+  }
+
+  h1 {
+    font-family: 'Permanent Marker', cursive;
+    font-size: clamp(2rem, 9vw, 3.5rem);
+    color: #fff;
+    text-shadow: 0 0 30px #ff6b00aa, 3px 3px 0 #ff6b00;
+    text-align: center; line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 0.8rem; color: #ff6b00bb;
+    font-weight: 700; letter-spacing: 3px;
+    text-transform: uppercase; text-align: center; margin-top: 2px;
+  }
+
+  .stack-wrap {
+    position: relative; width: 300px; height: 300px;
+  }
+
+  .torn-pile {
+    position: absolute; bottom: -10px; left: 50%;
+    transform: translateX(-50%); width: 280px; height: 60px; z-index: 0;
+  }
+
+  .page-card {
+    position: absolute; inset: 0;
+    background: linear-gradient(160deg, #fff8f0 0%, #ffffff 55%, #ffeedd 100%);
+    border-radius: 18px;
+    box-shadow: 0 10px 40px #00000077, 0 2px 6px #00000044;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 2; overflow: hidden;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .page-card:active { transform: scale(0.97); }
+
+  .card-top {
+    position: absolute; top: 0; left: 0; right: 0; height: 56px;
+    background: linear-gradient(135deg, #ff6b00, #ff9a00);
+    border-radius: 18px 18px 0 0;
+  }
+
+  .spirals {
+    position: absolute; top: 16px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 40px; z-index: 4;
+  }
+
+  .spiral {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: #111; border: 3px solid #333;
+    box-shadow: inset 0 2px 4px #0008;
+  }
+
+  .tear-dots {
+    position: absolute; top: 56px; left: 0; right: 0; height: 2px;
+    background: repeating-linear-gradient(to right, #ccc 0, #ccc 5px, transparent 5px, transparent 11px);
+    z-index: 3;
+  }
+
+  .big-number {
+    font-size: clamp(5.5rem, 24vw, 8rem);
+    font-weight: 900; color: #111; line-height: 1;
+    letter-spacing: -6px; margin-top: 28px; z-index: 3;
+  }
+
+  .days-word {
+    font-size: 0.9rem; font-weight: 700; color: #777;
+    letter-spacing: 4px; text-transform: uppercase; z-index: 3; margin-top: 6px;
+  }
+
+  .date-badge {
+    font-size: 0.8rem; color: #ff6b00; font-weight: 700; z-index: 3;
+    margin-top: 14px; background: #fff0e0; padding: 5px 16px;
+    border-radius: 20px; border: 1.5px solid #ff6b0033;
+  }
+
+  /* Tap ring flash */
+  .tap-ring {
+    position: absolute; inset: 0; border-radius: 18px;
+    border: 3px solid transparent; z-index: 5; pointer-events: none;
+  }
+
+  .page-card.first-tap .tap-ring {
+    border-color: #ff6b0099;
+    animation: ringFlash 0.35s ease forwards;
+  }
+
+  @keyframes ringFlash {
+    0% { box-shadow: 0 0 0 0 #ff6b0066; }
+    100% { box-shadow: 0 0 0 16px transparent; }
+  }
+
+  /* Rip animation */
+  @keyframes ripUp {
+    0%   { transform: translateY(0) rotate(0deg); opacity: 1; }
+    40%  { transform: translateY(-100px) rotate(-7deg); opacity: 0.9; }
+    100% { transform: translateY(-320px) rotate(-22deg) scaleY(0.6); opacity: 0; }
+  }
+
+  .page-card.ripping {
+    animation: ripUp 0.55s cubic-bezier(0.4,0,0.2,1) forwards;
+    pointer-events: none;
+  }
+
+  @keyframes popIn {
+    0%   { transform: scale(1.5); opacity: 0; }
+    60%  { transform: scale(0.93); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .pop { animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+  @keyframes shake {
+    0%,100% { transform: rotate(0deg); }
+    20% { transform: rotate(-3deg); }
+    40% { transform: rotate(3deg); }
+    60% { transform: rotate(-2deg); }
+    80% { transform: rotate(2deg); }
+  }
+
+  .shake { animation: shake 0.35s ease; }
+
+  .hint {
+    font-size: 0.78rem; color: #ffffff66; text-align: center;
+    letter-spacing: 1px; animation: breathe 2.5s ease-in-out infinite;
+    min-height: 1.2em;
+  }
+
+  @keyframes breathe { 0%,100%{opacity:0.35} 50%{opacity:0.9} }
+
+  .status {
+    font-size: 0.78rem; font-weight: 700; padding: 5px 16px;
+    border-radius: 20px; min-height: 28px; display: flex;
+    align-items: center; justify-content: center; transition: all 0.3s;
+  }
+
+  .status.torn {
+    background: #00cc6620; border: 1.5px solid #00cc6640; color: #00cc66;
+  }
+
+  .prog-wrap {
+    width: 300px; background: #ffffff12; border-radius: 100px;
+    height: 7px; overflow: hidden;
+  }
+
+  .prog-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b00, #ffcc00);
+    border-radius: 100px; transition: width 0.6s ease;
+  }
+
+  .prog-labels {
+    width: 300px; display: flex; justify-content: space-between;
+    font-size: 0.7rem; color: #ffffff44; font-weight: 700; letter-spacing: 1px;
+  }
+
+  /* Done */
+  .done-screen {
+    display: none; flex-direction: column;
+    align-items: center; gap: 12px; text-align: center;
+  }
+  .done-screen.show { display: flex; }
+
+  .done-emoji { font-size: 5rem; animation: bounce 1s ease-in-out infinite alternate; }
+  @keyframes bounce { from{transform:translateY(0)} to{transform:translateY(-16px)} }
+
+  .done-title { font-size: 2.2rem; font-weight: 900; color: #fff; text-shadow: 0 0 20px #ff6b00; }
+  .done-sub { font-size: 0.95rem; color: #ffffff88; }
+
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<div class="wrapper">
+  <div>
+    <h1>🌴 אילת 🌴</h1>
+    <div class="subtitle">ספירה לאחור לטיול</div>
+  </div>
+
+  <div class="stack-wrap" id="stackWrap">
+    <div class="torn-pile" id="tornPile"></div>
+    <div class="page-card" id="pageCard" onclick="handleTap()">
+      <div class="tap-ring" id="tapRing"></div>
+      <div class="card-top"></div>
+      <div class="spirals">
+        <div class="spiral"></div>
+        <div class="spiral"></div>
+        <div class="spiral"></div>
+        <div class="spiral"></div>
+      </div>
+      <div class="tear-dots"></div>
+      <div class="big-number" id="bigNum">--</div>
+      <div class="days-word">ימים נשארו</div>
+      <div class="date-badge">15 במאי 2025 🏖️</div>
+    </div>
+  </div>
+
+  <div class="done-screen" id="doneScreen">
+    <div class="done-emoji">🎉</div>
+    <div class="done-title">יאללה לאילת!!!</div>
+    <div class="done-sub">הטיול הגיע — יהיה אגדי 🙌</div>
+  </div>
+
+  <div class="hint" id="hintEl">לחץ פעמיים כדי לטלוש את הדף 👆</div>
+  <div class="status" id="statusEl"></div>
+
+  <div class="prog-wrap">
+    <div class="prog-bar" id="progBar" style="width:0%"></div>
+  </div>
+  <div class="prog-labels"><span>היום</span><span>15.5 🌴</span></div>
+</div>
+
+<script>
+  const TARGET     = new Date('2026-05-15T00:00:00');
+  const START      = new Date('2026-04-22T00:00:00');
+  const TOTAL_DAYS = Math.ceil((TARGET - START) / 86400000);
+  const LS_KEY     = 'eilat_torn';
+
+  let tapTimer = null, tapCount = 0, isTearing = false;
+
+  function getDaysLeft() {
+    return Math.max(0, Math.ceil((TARGET - new Date()) / 86400000));
+  }
+
+  function todayStr() {
+    return new Date().toISOString().split('T')[0];
+  }
+
+  function alreadyTornToday() {
+    try { return localStorage.getItem(LS_KEY) === todayStr(); }
+    catch { return false; }
+  }
+
+  function markTornToday() {
+    try { localStorage.setItem(LS_KEY, todayStr()); } catch {}
+  }
+
+  function render() {
+    const days = getDaysLeft();
+
+    if (days <= 0) {
+      document.getElementById('stackWrap').style.display = 'none';
+      document.getElementById('doneScreen').classList.add('show');
+      document.getElementById('hintEl').style.display = 'none';
+      document.getElementById('progBar').style.width = '100%';
+      launchConfetti();
+      return;
+    }
+
+    const numEl = document.getElementById('bigNum');
+    const prev  = numEl.textContent;
+    numEl.textContent = days;
+
+    if (prev !== '--' && prev !== String(days)) {
+      numEl.classList.remove('pop');
+      void numEl.offsetWidth;
+      numEl.classList.add('pop');
+    }
+
+    const elapsed = TOTAL_DAYS - days;
+    document.getElementById('progBar').style.width =
+      Math.min(100, (elapsed / TOTAL_DAYS) * 100) + '%';
+
+    buildPile(elapsed);
+
+    if (alreadyTornToday()) {
+      document.getElementById('statusEl').className = 'status torn';
+      document.getElementById('statusEl').textContent = '✅ טלשת היום!';
+      document.getElementById('hintEl').textContent = 'מחר יופיע הדף הבא 🌅';
+    } else {
+      document.getElementById('statusEl').className = 'status';
+      document.getElementById('statusEl').textContent = '';
+      document.getElementById('hintEl').textContent = 'לחץ פעמיים כדי לטלוש את הדף 👆';
+    }
+  }
+
+  function buildPile(count) {
+    const pile = document.getElementById('tornPile');
+    pile.innerHTML = '';
+    const show = Math.min(count, 7);
+    for (let i = 0; i < show; i++) {
+      const el = document.createElement('div');
+      const w  = 265 - i * 10;
+      const hue = 25 + i * 7;
+      el.style.cssText = `
+        position:absolute; bottom:${i*10}px; left:50%;
+        transform:translateX(-50%) rotate(${(Math.random()-0.5)*5}deg);
+        width:${w}px; height:9px; border-radius:3px;
+        background:hsl(${hue},80%,${68-i*5}%); opacity:${0.55-i*0.05};
+      `;
+      pile.appendChild(el);
+    }
+  }
+
+  function handleTap() {
+    tapCount++;
+    if (tapCount === 1) {
+      document.getElementById('pageCard').classList.add('first-tap');
+      tapTimer = setTimeout(() => {
+        tapCount = 0;
+        document.getElementById('pageCard').classList.remove('first-tap');
+      }, 400);
+    } else if (tapCount >= 2) {
+      clearTimeout(tapTimer);
+      tapCount = 0;
+      document.getElementById('pageCard').classList.remove('first-tap');
+      doTear();
+    }
+  }
+
+  function doTear() {
+    if (isTearing) return;
+    const days = getDaysLeft();
+    if (days <= 0) return;
+
+    if (alreadyTornToday()) {
+      const card = document.getElementById('pageCard');
+      card.classList.add('shake');
+      setTimeout(() => card.classList.remove('shake'), 400);
+      return;
+    }
+
+    isTearing = true;
+    markTornToday();
+
+    const card = document.getElementById('pageCard');
+    card.classList.add('ripping');
+
+    setTimeout(() => {
+      card.classList.remove('ripping');
+      smallConfetti();
+      render();
+      isTearing = false;
+    }, 520);
+  }
+
+  // Confetti
+  const canvas = document.getElementById('confetti');
+  const ctx    = canvas.getContext('2d');
+  let particles = [];
+  const COLORS  = ['#ff6b00','#ffcc00','#ff3366','#00ccff','#fff','#00cc66'];
+
+  function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+  window.addEventListener('resize', resize); resize();
+
+  function spawn(n, x, y) {
+    for (let i = 0; i < n; i++) particles.push({
+      x: x ?? Math.random()*canvas.width, y: y ?? -10,
+      vx:(Math.random()-0.5)*9, vy:Math.random()*5+2,
+      color:COLORS[Math.floor(Math.random()*COLORS.length)],
+      w:Math.random()*9+3, h:Math.random()*5+3,
+      rot:Math.random()*360, rv:(Math.random()-0.5)*12, life:1
+    });
+  }
+
+  function smallConfetti() {
+    spawn(70, canvas.width/2, canvas.height*0.4);
+    requestAnimationFrame(loop);
+  }
+
+  function launchConfetti() {
+    spawn(220); requestAnimationFrame(loop);
+  }
+
+  function loop() {
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    particles = particles.filter(p => p.life > 0);
+    for (const p of particles) {
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot*Math.PI/180);
+      ctx.globalAlpha=p.life; ctx.fillStyle=p.color;
+      ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      p.x+=p.vx; p.y+=p.vy; p.vy+=0.18; p.rot+=p.rv; p.life-=0.016;
+    }
+    if (particles.length) requestAnimationFrame(loop);
+  }
+
+  render();
+  setInterval(render, 60000);
+</script>
+</body>
+</html>
